@@ -4,7 +4,7 @@
 
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const f = $('.rz-f'); if (!f) return;
-  const TELH = 'tel:+420608929919', TEL = '608\u00a0929\u00a0919';
+  const TELH = 'tel:+420777761523', TEL = '777\u00a0761\u00a0523';
   const DNU = 120; // jak daleko dopředu, stejně jako MAX_DNI ve skriptu
   const MESICE = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
   const DNY = ['neděle', 'pondělí', 'úterý', 'středa', 'čtvrtek', 'pátek', 'sobota'];
@@ -93,10 +93,36 @@
     s('kontakt').textContent = [v.get('jmeno').trim(), v.get('telefon').trim()].filter(Boolean).join(', ') || '–';
   }
 
+  // na telefonu jde vždy vidět jen jeden krok, po výběru se posune sám
+  const uzky = matchMedia('(max-width:760px)');
+  const postup = $('.rz-postup', f), KROKY = ['Den', 'Hodina', 'Služba', 'Auto a kontakt'];
+  let krok = 1;
+  function naKrok(n, historie = true) {
+    if (!uzky.matches) return;
+    const vpred = n > krok; krok = n; f.dataset.krok = n;
+    $('p', postup).textContent = `${n} ze 4: ${KROKY[n - 1]}`;
+    $('i', postup).style.setProperty('--p', n / 4);
+    $('.rz-krok-zpet', postup).style.visibility = n > 1 ? '' : 'hidden';
+    f.classList.remove('vpred', 'vzad'); f.offsetWidth; f.classList.add(vpred ? 'vpred' : 'vzad');
+    scrollTo({ top: 0, behavior: 'instant' });
+    if (historie) history.pushState({ krok: n }, '');
+  }
+  function rozlozeni() {
+    const ano = uzky.matches;
+    postup.hidden = !ano; f.classList.toggle('po-krocich', ano);
+    if (ano) { history.replaceState({ krok: 1 }, ''); krok = 1; naKrok(1, false); }
+  }
+  uzky.addEventListener('change', rozlozeni);
+  addEventListener('popstate', e => e.state?.krok && !f.hidden && naKrok(e.state.krok, false));
+  $('.rz-krok-zpet', postup).addEventListener('click', () => history.back());
+  $('#k-sluzba').addEventListener('click', e => e.target.name === 'sluzba' && e.detail !== 0 && naKrok(4));
+  $('#k-cas').addEventListener('click', e => e.target.name === 'cas' && e.detail !== 0 && naKrok(3));
+
   mriz.addEventListener('click', e => {
     const b = e.target.closest('[data-d]'); if (!b || b.getAttribute('aria-disabled') === 'true') return;
     vybran = fokus = b.dataset.d; kalendar(true); $('[data-ch=termin]', f).textContent = ''; casy();
-    if (matchMedia('(max-width:1180px)').matches) $('#k-cas').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (uzky.matches) naKrok(2);
+    else if (matchMedia('(max-width:1180px)').matches) $('#k-cas').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   });
   mriz.addEventListener('keydown', e => {
     const kroky = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
@@ -161,11 +187,11 @@
     const spatne = ['auto', 'jmeno', 'telefon'].map(n => f.elements[n]).filter(el => !zkontroluj(el));
     if (!vybran || !v.get('cas')) {
       chTermin.textContent = vybran ? 'Vyberte hodinu.' : 'Vyberte den a hodinu.';
-      $('#k-den').scrollIntoView({ block: 'start', behavior: 'smooth' });
+      if (uzky.matches) naKrok(vybran ? 2 : 1); else $('#k-den').scrollIntoView({ block: 'start', behavior: 'smooth' });
       (vybran ? $('[name=cas]:not(:disabled)', f) : $('[tabindex="0"]', mriz))?.focus({ preventScroll: true });
       return;
     }
-    if (spatne.length) { spatne[0].focus(); return; }
+    if (spatne.length) { if (uzky.matches && krok !== 4) naKrok(4); spatne[0].focus(); return; }
     const data = { datum: vybran, cas: v.get('cas'), sluzba: v.get('sluzba'), auto: v.get('auto').trim(), jmeno: v.get('jmeno').trim(), telefon: v.get('telefon').trim(), web: v.get('web') };
     if (!ENDPOINT) return vysledek('Zatím neodesláno', data, false);
     const b = $('[type=submit]', f); b.disabled = true;
@@ -173,12 +199,12 @@
       // tělo jako text/plain, Apps Script neumí preflight
       const odp = await (await fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(data) })).json();
       if (odp.ok) { vysledek('Termín je zapsaný', data, true); obsazene.add(`${data.datum}T${data.cas}`); kalendar(); casy(); }
-      else if (odp.error === 'obsazeno') { await nacti(vybran.slice(0, 7), true); chTermin.textContent = 'Tento termín mezitím někdo zabral. Vyberte jiný.'; $('#k-den').scrollIntoView(); }
+      else if (odp.error === 'obsazeno') { await nacti(vybran.slice(0, 7), true); naKrok(2); chTermin.textContent = 'Tento termín mezitím někdo zabral. Vyberte jiný.'; $('#k-den').scrollIntoView(); }
       else throw 0;
     } catch { vysledek('Odeslání selhalo', data, false); }
     b.disabled = false;
   });
 
   $('[data-demo]', f).hidden = !!ENDPOINT;
-  kalendar(); souhrn();
+  kalendar(); souhrn(); rozlozeni();
 })();

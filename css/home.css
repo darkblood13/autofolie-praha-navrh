@@ -13,7 +13,6 @@
 /* loga: bílý pás, barevná loga, běží dokola */
 .loga{background:#fff;overflow:hidden;padding-block:1.9rem;position:relative}
 .loga>div{display:flex;width:max-content;animation:bezi 38s linear infinite}
-.loga:hover>div{animation-play-state:paused}
 .loga ul{display:flex;align-items:center;list-style:none;margin:0;padding:0}
 .loga li{width:clamp(170px,19vw,270px);display:grid;place-items:center}
 .loga img{height:42px;width:auto;max-width:200px;object-fit:contain;transition:transform .3s var(--out)}
@@ -112,10 +111,10 @@
   .kalk-in{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:760px){
-  .hero{align-items:flex-end;min-height:calc(100svh - 74px)}
+  .hero{align-items:flex-end;min-height:100svh}
   .hero picture img{object-position:50% 50%}
   .hero::after{background:linear-gradient(180deg,rgb(10 11 15/.85),rgb(10 11 15/.2) 45%,transparent 65%,var(--bg))}
-  .hero-t{align-content:space-between;min-height:calc(100svh - 74px);padding-block:calc(var(--hd) + 1.2rem) 1.5rem;gap:1rem;grid-template-rows:auto auto 1fr}
+  .hero-t{align-content:space-between;min-height:100svh;padding-block:calc(var(--hd) + 1.2rem) 1.5rem;gap:1rem;grid-template-rows:auto auto 1fr}
   .hero h1{font-size:clamp(2.5rem,12vw,3.6rem)}
   .hero .akce{display:none}
   .sluzby{grid-template-columns:1fr 1fr;gap:.7rem}
@@ -133,4 +132,17 @@
   .kde-t{padding-inline:var(--pad)}
   .doba p{flex:1;min-width:0}
   .kde iframe{min-height:360px;height:360px}
+}
+
+/* v4.1: dotyk */
+.kde-t a.adresa{text-decoration:none;min-height:44px}
+.kde-akce{display:grid;justify-items:start;gap:.6rem}
+.kde-tel{display:inline-flex;align-items:center;gap:.6rem;min-height:44px;text-decoration:none;font:800 1.5rem var(--disp);font-style:italic}
+.kde-tel svg{width:20px;height:20px;color:var(--red)}
+@media(max-width:760px),(pointer:coarse){
+  .hero picture img{animation:none;scale:1;translate:none}
+  .karusel{transform:none;cursor:auto;padding-block:0;gap:.8rem}
+  .pas{overflow:hidden;touch-action:pan-y}
+  .pas>div{gap:.8rem}
+  .kar{width:min(74vw,380px)}
 }

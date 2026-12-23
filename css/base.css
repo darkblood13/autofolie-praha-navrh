@@ -46,8 +46,10 @@ button{cursor:pointer;touch-action:manipulation}
 .akce{display:flex;flex-wrap:wrap;gap:1rem 1.4rem}
 
 /* hlavička */
-.hd{position:fixed;inset:0 0 auto;z-index:50;transition:background-color .3s,backdrop-filter .3s,transform .4s var(--out)}
-.hd.solid{background:rgb(10 11 15/.86);backdrop-filter:blur(14px)}
+.hd{position:fixed;inset:0 0 auto;z-index:50;}
+.hd::before{content:"";position:absolute;inset:0;z-index:-1;background:#0a0b0f;opacity:0;transition:opacity .2s}
+.hd.solid::before{opacity:1}
+.hd.menu::before{opacity:0}
 .hd .wrap{height:var(--hd);display:flex;align-items:center;gap:1.4rem}
 .logo{display:flex;align-items:center;gap:.65rem;text-decoration:none;font:900 1.3rem/.95 var(--disp);font-style:italic;text-transform:uppercase;white-space:nowrap}
 .logo svg{width:44px;height:39px}
@@ -116,7 +118,6 @@ button{cursor:pointer;touch-action:manipulation}
 .ft nav a:hover{color:#fff;transform:translateX(5px)}
 .ft-dole{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.4rem 1.6rem;font-size:.93rem;margin-top:1.5rem;opacity:.75}
 
-.bar{display:none}
 dialog.lb{border:0;padding:0;background:transparent;max-width:min(1300px,94vw);max-height:94dvh;color:#fff;overflow:visible}
 dialog.lb::backdrop{background:rgb(4 5 8/.92);backdrop-filter:blur(6px)}
 dialog.lb img{max-width:100%;max-height:82dvh;margin:auto;border-radius:14px}
@@ -125,7 +126,7 @@ dialog.lb button{position:fixed;top:1rem;right:1rem;width:52px;height:52px;borde
 dialog.lb[open]{animation:up .35s var(--out)}
 
 @media(max-width:1180px){
-  .nav{position:fixed;inset:0;margin:0;flex-direction:column;justify-content:center;align-items:flex-start;gap:.7rem;padding:var(--hd) var(--pad) 6rem;background:var(--bg);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+  .nav{position:fixed;inset:0;margin:0;flex-direction:column;justify-content:safe center;overflow-y:auto;overscroll-behavior:contain;align-items:flex-start;gap:.7rem;padding:var(--hd) var(--pad) 6rem;background:var(--bg);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
   .nav a{font-size:2.1rem;font-style:italic;font-weight:900;transform:translateX(-30px);opacity:0;transition:transform .5s var(--out),opacity .4s}
   .nav.on{opacity:1;visibility:visible}
   .nav.on a{transform:none;opacity:1}
@@ -133,19 +134,17 @@ dialog.lb[open]{animation:up .35s var(--out)}
   .hd-tel{margin-left:auto}
   .burger{display:block;margin-left:0}
   .hd .logo,.hd .btn,.hd-tel{position:relative;z-index:2}
-  .hd.menu{background:none;backdrop-filter:none}
   .ft .wrap{grid-template-columns:1fr 1fr}
 }
 @media(max-width:760px){
   .ph+*{margin-top:-22px}
   :root{--hd:64px}
-  .hd .btn,.hd-tel span{display:none}
+  .hd-tel span{display:none}
+  .hd .wrap{gap:.45rem}
+  .hd .btn{min-height:40px;padding:0 .8rem;font-size:.92rem}
   .hd-tel{width:44px;height:44px;justify-content:center}
   .hd-tel svg{width:24px;height:24px}
   .logo{font-size:1.1rem}.logo svg{width:38px;height:34px}
-  .bar{display:grid;grid-template-columns:1fr 1.2fr;gap:1.1rem;position:fixed;inset:auto 0 0;z-index:45;padding:.7rem 1.1rem calc(.7rem + env(safe-area-inset-bottom));background:rgb(10 11 15/.93);backdrop-filter:blur(12px)}
-  .bar .btn{min-height:50px;padding:0 .8rem}
-  body{padding-bottom:74px}
   .ph{min-height:74svh;clip-path:polygon(0 0,100% 0,100% calc(100% - 22px),0 100%)}
   .ph-in{padding-bottom:3.5rem}
   .ph .akce .btn:last-child{display:none}
@@ -157,3 +156,15 @@ dialog.lb[open]{animation:up .35s var(--out)}
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
   .js .rv{opacity:1;transform:none}
 }
+
+/* v4.1: dotyk */
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button,a,label{touch-action:manipulation}
+button,.btn,label,.kar,.cf-k{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ft-kontakt{display:grid;justify-items:start}
+.ft-kontakt a{display:inline-block;padding:.45rem 0;color:#fff;text-decoration:none;font-weight:600}
+@media(max-width:760px),(pointer:coarse){
+  .ph>img{animation:none}
+}
+@media(max-width:430px){.hd .logo{font-size:.95rem;gap:.4rem}.hd .logo svg{width:32px;height:28px}.hd-tel{width:36px}.hd .btn{padding:0 .65rem;font-size:.88rem}}
+@media(max-width:359px){.hd .logo span{display:none}}

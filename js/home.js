@@ -4,7 +4,8 @@
   const kc = n => n.toLocaleString('cs-CZ').replace(/\s/g, '\u00a0') + '\u00a0Kč';
 
   const hero = $('.hero');
-  if (hero && !klid) addEventListener('scroll', () => scrollY < innerHeight && hero.style.setProperty('--sy', scrollY), { passive: true });
+  const dotyk = matchMedia('(max-width:760px), (pointer:coarse)').matches;
+  if (hero && !klid && !dotyk) addEventListener('scroll', () => scrollY < innerHeight && hero.style.setProperty('--sy', scrollY), { passive: true });
 
   // ---------- kalkulačka ----------
   const k = $('.kalk');
@@ -43,7 +44,41 @@
 
   // ---------- karusel: dva pásy proti sobě (samy jedou, scrollem a tažením se zrychlí) ----------
   const kar = $('.karusel');
-  if (kar) {
+  if (kar && dotyk) {
+    // pohyb dělá animace na grafickém čipu (neseká se), prst jen posouvá její čas
+    const RYCHLOST = .035; // px za milisekundu
+    const rady = $$('.pas', kar).map((p, x) => { const d = p.firstElementChild, n = d.children.length; d.innerHTML += d.innerHTML + d.innerHTML; return { p, d, n, zpet: x === 1, a: null, w: 0 }; });
+    const hraj = ano => rady.forEach(r => r.a && (ano && !klid ? r.a.play() : r.a.pause()));
+    const postav = () => rady.forEach(r => {
+      const w = r.d.children[r.n].offsetLeft - r.d.children[0].offsetLeft; if (!w || w === r.w) return;
+      r.a?.cancel(); r.w = w;
+      const T = w / RYCHLOST;
+      r.a = r.d.animate([{ transform: 'translate3d(0,0,0)' }, { transform: `translate3d(${-w}px,0,0)` }], { duration: T, iterations: Infinity, direction: r.zpet ? 'reverse' : 'normal' });
+      r.a.currentTime = T * 1000; // zásoba času, ať jde táhnout i pozpátku
+      if (klid) r.a.pause();
+    });
+    let tah = null, dojezd = 0;
+    const posun = (px, smer) => rady.forEach(r => r.a && (r.a.currentTime = Number(r.a.currentTime) + px / RYCHLOST * smer));
+    rady.forEach(r => r.p.addEventListener('pointerdown', e => {
+      cancelAnimationFrame(dojezd); hraj(true);
+      tah = { x: e.clientX, x0: e.clientX, v: 0, smer: r.zpet ? -1 : 1, jede: false };
+      $$('.kar', kar).forEach(b => delete b.dataset.tazeno);
+    }));
+    addEventListener('pointermove', e => {
+      if (!tah) return;
+      if (!tah.jede) { if (Math.abs(e.clientX - tah.x0) < 8) return; tah.jede = true; hraj(false); $$('.kar', kar).forEach(b => b.dataset.tazeno = 1); }
+      tah.v = tah.x - e.clientX; tah.x = e.clientX; posun(tah.v, tah.smer);
+    });
+    const pust = () => {
+      if (!tah) return;
+      const { smer, jede } = tah; let v = jede ? tah.v : 0; tah = null;
+      (function krok() { if (Math.abs(v) < 1) return hraj(true); posun(v, smer); v *= .92; dojezd = requestAnimationFrame(krok); })();
+      setTimeout(() => $$('.kar', kar).forEach(b => delete b.dataset.tazeno), 50);
+    };
+    addEventListener('pointerup', pust); addEventListener('pointercancel', pust);
+    new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { $$('img', kar).forEach(i => i.loading = 'eager'); o.disconnect(); } }, { rootMargin: '600px' }).observe(kar);
+    requestAnimationFrame(postav); addEventListener('load', postav); addEventListener('resize', postav);
+  } else if (kar) {
     const pasy = $$('.pas', kar).map(p => { const d = p.firstElementChild; const n = d.children.length; d.innerHTML += d.innerHTML + d.innerHTML; return { d, n, smer: +p.dataset.smer }; });
     let posun = 0, rychlost = 0, tah = null, x0 = 0, ujeto = 0, videt = false, minule = scrollY, t0 = performance.now();
     new IntersectionObserver(e => videt = e[0].isIntersecting).observe(kar);
