@@ -115,8 +115,15 @@
   uzky.addEventListener('change', rozlozeni);
   addEventListener('popstate', e => e.state?.krok && !f.hidden && naKrok(e.state.krok, false));
   $('.rz-krok-zpet', postup).addEventListener('click', () => history.back());
-  $('#k-sluzba').addEventListener('click', e => e.target.name === 'sluzba' && e.detail !== 0 && naKrok(4));
-  $('#k-cas').addEventListener('click', e => e.target.name === 'cas' && e.detail !== 0 && naKrok(3));
+  // po klepnutí na volbu se jde dál; šipky na klávesnici volbu jen přepnou
+  let klavesnice = false;
+  f.addEventListener('keydown', () => klavesnice = true, true);
+  f.addEventListener('pointerdown', () => klavesnice = false, true);
+  const poVolbe = (blok, dal) => $(blok).addEventListener('click', e => {
+    if (e.target.matches('input[type=radio]') && !klavesnice) setTimeout(() => naKrok(dal), 150);
+  });
+  poVolbe('#k-cas', 3); poVolbe('#k-sluzba', 4);
+  $('.rz-dal', f).addEventListener('click', () => naKrok(4));
 
   mriz.addEventListener('click', e => {
     const b = e.target.closest('[data-d]'); if (!b || b.getAttribute('aria-disabled') === 'true') return;

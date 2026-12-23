@@ -295,10 +295,5 @@
 }
 @keyframes krok-vpred{from{opacity:0;transform:translateX(32px)}}
 @keyframes krok-vzad{from{opacity:0;transform:translateX(-32px)}}
-@media(max-width:760px),(pointer:coarse){
-  .cf-amb{display:none}
-  .cf-ovl{margin-top:1rem}
-  .cf-scena{display:flex;gap:.8rem;height:auto;perspective:none;transform-style:flat;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:auto;cursor:auto;padding:0 8%}
-  .cf-scena::-webkit-scrollbar{display:none}
-  .cf-k,.cf-k.pryc{position:relative;left:0;top:0;flex:0 0 100%;width:auto;max-width:800px;margin:0;transform:none;filter:none;opacity:1;pointer-events:auto;box-shadow:none;transition:none;scroll-snap-align:center}
-}
+.rz-dal{display:none}
+@media(max-width:760px){.po-krocich .rz-dal{display:inline-flex;width:100%;margin-top:1rem}}

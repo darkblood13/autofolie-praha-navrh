@@ -116,7 +116,7 @@
   .hero::after{background:linear-gradient(180deg,rgb(10 11 15/.85),rgb(10 11 15/.2) 45%,transparent 65%,var(--bg))}
   .hero-t{align-content:space-between;min-height:100svh;padding-block:calc(var(--hd) + 1.2rem) 1.5rem;gap:1rem;grid-template-rows:auto auto 1fr}
   .hero h1{font-size:clamp(2.5rem,12vw,3.6rem)}
-  .hero .akce{display:none}
+  .hero .akce{align-self:end}
   .sluzby{grid-template-columns:1fr 1fr;gap:.7rem}
   .sl,.sl:nth-child(-n+2){aspect-ratio:3/4}
   .sl:nth-child(-n+2){grid-column:1/-1;aspect-ratio:16/11}
@@ -141,8 +141,11 @@
 .kde-tel svg{width:20px;height:20px;color:var(--red)}
 @media(max-width:760px),(pointer:coarse){
   .hero picture img{animation:none;scale:1;translate:none}
-  .karusel{transform:none;cursor:auto;padding-block:0;gap:.8rem}
+  .karusel{cursor:auto;gap:.8rem}
   .pas{overflow:hidden;touch-action:pan-y}
   .pas>div{gap:.8rem}
   .kar{width:min(74vw,380px)}
 }
+
+/* na telefonu má každé logo tolik místa, kolik potřebuje, ať se nepřekrývají */
+@media(max-width:760px){.loga li{flex:none;width:auto;padding-inline:28px}}
