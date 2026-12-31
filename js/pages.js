@@ -44,7 +44,6 @@
       const v = h[+b.dataset.budik], c = $('[data-cil]', b);
       pocitej(c, +c.textContent || 0, v, fmt, 600);
       c.dataset.cil = v;
-      $('.hodnota', b).style.setProperty('--v', v);
     });
   }));
 

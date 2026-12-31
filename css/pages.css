@@ -74,19 +74,12 @@ main h1 em{display:block;font-style:inherit;color:var(--red)}
 
 /* budíky */
 .budik{display:grid;justify-items:center;align-content:start;gap:.6rem;text-align:center;min-width:0}
-.kruh{position:relative;width:100%;max-width:230px;aspect-ratio:1}
-.kruh svg{width:100%;height:100%;transform:rotate(135deg)}
-.kruh circle{fill:none;stroke-width:11;stroke-linecap:round}
-.kruh .draha{stroke:rgb(255 255 255/.16);stroke-dasharray:75 100}
-.kruh .hodnota{stroke:var(--red);stroke-dasharray:calc(var(--v) * .75) 100;transition:stroke-dasharray 1.4s var(--out)}
-.js .budik:not(.on) .hodnota{stroke-dasharray:0 100}
-.kruh p{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;line-height:1}
+.kruh p{display:grid;justify-items:center;line-height:1}
 .kruh small{font-size:.85rem;min-height:1em;opacity:.8}
 .kruh strong{font:900 clamp(1.8rem,1rem + 2.4vw,3.6rem)/1 var(--disp);font-style:italic;white-space:nowrap}
 .kruh strong b{font-weight:inherit}
 .budik>span{line-height:1.25;max-width:18ch}
 .k-budiky .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.5rem}
-.k-budiky .hodnota{stroke:#fff}.k-budiky .draha{stroke:rgb(0 0 0/.28)}
 .k-budiky .budik>span{font-weight:700}
 
 /* dlaždice doplatků */
@@ -215,29 +208,11 @@ a.kt:hover,.js a.kt.on:hover{transform:translateY(-8px);box-shadow:0 30px 50px -
 .tri h3{font-size:1.8rem;color:var(--red)}
 .tri article img{height:24px;width:auto;padding:4px 8px;background:#fff;border-radius:6px;box-sizing:content-box}
 
-/* hojení škrábanců */
-.hojeni{position:relative;aspect-ratio:16/10;border-radius:24px;overflow:hidden;background:linear-gradient(115deg,#05060a 0 30%,#4b1018 44%,#b4182b 50%,#3a0b12 62%,#08090d)}
-.hojeni svg{position:absolute;inset:0;width:100%;height:100%}
-.hojeni::after{content:"";position:absolute;inset:0;background:radial-gradient(45% 55% at 50% 50%,rgb(255 176 32/.75),transparent 70%);opacity:0;transform:translateX(-90%);mix-blend-mode:screen}
-.skr path{stroke-dasharray:1;stroke-dashoffset:0;opacity:.85;transition:stroke-dashoffset 1.6s ease-in-out .3s,opacity 1.6s ease .5s}
-.hojeni.teplo::after{animation:teplo 2s ease-in-out}
-.hojeni.teplo .skr path{stroke-dashoffset:1;opacity:0}
-.hojeni p{position:absolute;right:1rem;bottom:.6rem;font-size:.85rem;opacity:.7}
-@keyframes teplo{0%{opacity:0;transform:translateX(-90%)}30%,70%{opacity:1}100%{opacity:0;transform:translateX(90%)}}
-
 /* okna budov */
 .okno-demo{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1.2rem}
-.okno{position:relative;min-height:400px;border-radius:22px;overflow:hidden;background:linear-gradient(#58b7ff,#cfeaff 70%)}
-.okno i{position:absolute;display:block}
-.slunko{width:110px;height:110px;right:12%;top:12%;border-radius:50%;background:#fff6c2;box-shadow:0 0 60px 30px #ffd54a}
-.mesto{inset:52% 0 0;background:#31415e;clip-path:polygon(0 40%,9% 40%,9% 12%,19% 12%,19% 50%,28% 50%,28% 0,37% 0,37% 45%,49% 45%,49% 22%,62% 22%,62% 55%,71% 55%,71% 8%,82% 8%,82% 38%,91% 38%,91% 25%,100% 25%,100% 100%,0 100%)}
-.folie-v{inset:0;transition:background .7s,backdrop-filter .7s,clip-path .9s var(--out)}
-.ramy{inset:0;border:16px solid #171a23;border-radius:22px;background:linear-gradient(90deg,transparent calc(50% - 7px),#171a23 0 calc(50% + 7px),transparent 0)}
-.praskliny{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s}
-[data-okno=slunce] .folie-v{background:linear-gradient(120deg,rgb(8 24 48/.55),rgb(8 24 48/.35));clip-path:inset(0 0 0 50%)}
-[data-okno=bezpeci] .folie-v{background:rgb(255 255 255/.06)}
-[data-okno=bezpeci] .praskliny{opacity:.95}
-[data-okno=soukromi] .folie-v{background:rgb(225 232 242/.55);backdrop-filter:blur(16px)}
+.okno{position:relative;min-height:400px;border-radius:22px;overflow:hidden;background:var(--card)}
+.okno img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
+[data-okno=slunce] .f-slunce,[data-okno=bezpeci] .f-bezpeci,[data-okno=soukromi] .f-soukromi{opacity:1}
 .druhy{display:grid;gap:.7rem}
 .druhy span{display:grid;grid-template-columns:auto 1fr;align-content:center;gap:.2rem 1.1rem;height:100%;padding:1.2rem 1.4rem;border-radius:18px;background:var(--card);transition:background .3s,transform .3s var(--out)}
 .druhy svg{width:46px;height:46px;grid-row:span 2;align-self:center;color:var(--red)}
@@ -307,7 +282,6 @@ a.kt:hover,.js a.kt.on:hover{transform:translateY(-8px);box-shadow:0 30px 50px -
 }
 @media(prefers-reduced-motion:reduce){
   .p-hero>img,.p-foto-pas>img{translate:none}
-  .js .budik:not(.on) .hodnota{stroke-dasharray:calc(var(--v) * .75) 100}
 }
 
 /* odlesk tlačítka jen při najetí (jinak je vidět vedle tlačítka) */
@@ -319,7 +293,6 @@ main .btn:hover::after{opacity:1}
 .p-foto-pas .wrap{min-width:0}
 @media(max-width:420px){.signaly{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* otočené svg budíku nesmí roztahovat stránku */
-.kruh{overflow:hidden}
 @media(max-width:760px){.galerie>.p-foto:last-child:nth-child(9){grid-column:1/-1}}
 
 /* v4: díly a ochrana laku */
